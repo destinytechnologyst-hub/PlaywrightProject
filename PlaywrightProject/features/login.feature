@@ -20,6 +20,7 @@ Examples:
     |                |         | Username is required  |
     |  standard_user |         | Password is required  |
     |  user          |  passs  | Username and password do not match any user in this service  |
+    | InvalidUser | InvalidPass | Incorrect Error  |
 
 
  
