@@ -1,0 +1,15 @@
+{
+  "default": {
+    "paths": ["features/**/*.feature"],
+    "import": [
+      "features/support/**/*.ts",
+      "features/step-definitions/**/*.ts",
+      "features/hooks/**/*.ts"
+    ],
+    "format": ["progress", "allure-cucumberjs/reporter"],
+    "formatOptions": {
+      "resultsDir": "allure-results"
+    },
+    "publishQuiet": true
+  }
+}

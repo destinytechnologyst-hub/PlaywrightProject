@@ -5,10 +5,11 @@ import ExcelJS from 'exceljs';
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 const workbookPath = path.join(currentDirectory, 'loginTestData.xlsx');
 
-/**
- * Reads a row from an Excel workbook by its worksheet and row ID.
- */
-export async function readExcelData(sheetName, rowId) {
+/** Reads a row from an Excel workbook by its worksheet and row ID. */
+export async function readExcelData(
+  sheetName: string,
+  rowId: string
+): Promise<Record<string, string>> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(workbookPath);
   const worksheet = workbook.getWorksheet(sheetName);
@@ -17,21 +18,24 @@ export async function readExcelData(sheetName, rowId) {
     throw new Error(`Worksheet "${sheetName}" was not found in loginTestData.xlsx.`);
   }
 
-  const headers = worksheet.getRow(1).values.slice(1).map((value) => String(value ?? '').trim());
+  const headerRow = worksheet.getRow(1);
+  const headers: string[] = [];
+  for (let column = 1; column <= headerRow.cellCount; column += 1) {
+    headers.push(String(headerRow.getCell(column).value ?? '').trim());
+  }
   const rowIdColumn = headers.indexOf('rowId') + 1;
 
   if (rowIdColumn === 0) {
     throw new Error(`Worksheet "${sheetName}" must contain a "rowId" column.`);
   }
 
-  let dataRow;
+  let dataRow: ExcelJS.Row | undefined;
   const rows = worksheet.getRows(2, Math.max(worksheet.rowCount - 1, 0));
 
   if (rows) {
     for (const row of rows) {
       const currentRowId = String(row.getCell(rowIdColumn).text).trim();
-
-      if (currentRowId === String(rowId)) {
+      if (currentRowId === rowId) {
         dataRow = row;
         break;
       }
@@ -43,6 +47,6 @@ export async function readExcelData(sheetName, rowId) {
   }
 
   return Object.fromEntries(
-    headers.map((header, index) => [header, dataRow.getCell(index + 1).text.trim()])
+    headers.map((header, index) => [header, dataRow!.getCell(index + 1).text.trim()])
   );
 }
